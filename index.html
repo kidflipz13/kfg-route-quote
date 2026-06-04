@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KFG Services | Route Quote Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: white;
+      padding: 18px;
+    }
+    .wrap { max-width: 620px; margin: 0 auto; }
+    .header { text-align: center; padding: 22px 0; }
+    .brand {
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.05;
+    }
+    .sub {
+      color: #cbd5e1;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .card {
+      background: white;
+      color: #0f172a;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 16px 0;
+      box-shadow: 0 16px 35px rgba(0,0,0,.25);
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0 0 14px;
+      color: #0f172a;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat {
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .stat small {
+      display: block;
+      color: #64748b;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .stat strong { font-size: 22px; }
+    .green { color: #15803d; }
+    .blue { color: #2563eb; }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      background: #2563eb;
+      color: white;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    .secondary { background: #334155; }
+    .note {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 18px;
+      padding: 15px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+    .quote-output {
+      white-space: pre-wrap;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 20px 0 8px;
+    }
+    @media (max-width: 430px) {
+      h1 { font-size: 28px; }
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      .card { padding: 17px; }
+      .stat strong { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">KFG SERVICES</div>
+      <h1>Route Quote Calculator</h1>
+      <div class="sub">Create quick quotes for scheduled pickup and delivery routes.</div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Customer Info</p>
+      <div class="grid">
+        <div>
+          <label>Business Name</label>
+          <input id="business" type="text" placeholder="Example: Wendigo Tea Co." oninput="calculate()" />
+        </div>
+        <div>
+          <label>Contact Person</label>
+          <input id="contact" type="text" placeholder="Optional" oninput="calculate()" />
+        </div>
+        <div>
+          <label>Email</label>
+          <input id="email" type="email" placeholder="Optional" oninput="calculate()" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input id="phone" type="text" placeholder="Optional" oninput="calculate()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Route Details</p>
+
+      <label>Service Type</label>
+      <select id="serviceType" onchange="calculate()">
+        <option>Scheduled Mail Run</option>
+        <option>Post Office Drop-Off</option>
+        <option>Document Delivery</option>
+        <option>Package Pickup & Delivery</option>
+        <option>Supply Pickup</option>
+        <option>Custom Scheduled Route</option>
+      </select>
+
+      <label>Route Notes</label>
+      <textarea id="notes" placeholder="Example: Pickup mail bin, drop at USPS, return receipts if needed." oninput="calculate()"></textarea>
+
+      <div class="grid">
+        <div>
+          <label>Round-Trip Miles</label>
+          <input id="miles" type="number" value="10" oninput="calculate()" />
+        </div>
+        <div>
+          <label>Stops</label>
+          <input id="stops" type="number" value="2" oninput="calculate()" />
+        </div>
+        <div>
+          <label>Weight</label>
+          <select id="weight" onchange="calculate()">
+            <option value="0">Up to 25 lbs</option>
+            <option value="10">26–50 lbs (+$10)</option>
+            <option value="20">51–100 lbs (+$20)</option>
+            <option value="40">101–250 lbs (+$40)</option>
+          </select>
+        </div>
+        <div>
+          <label>Frequency</label>
+          <select id="frequency" onchange="calculate()">
+            <option value="1">1x Weekly</option>
+            <option value="2">2x Weekly</option>
+            <option value="3">3x Weekly</option>
+            <option value="5" selected>Daily / 5x Weekly</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Adjustments</p>
+      <div class="grid">
+        <div>
+          <label>Rush Service</label>
+          <select id="rush" onchange="calculate()">
+            <option value="0">No</option>
+            <option value="0.25">Yes (+25%)</option>
+          </select>
+        </div>
+        <div>
+          <label>After Hours / Weekend</label>
+          <select id="afterHours" onchange="calculate()">
+            <option value="0">No</option>
+            <option value="0.20">Yes (+20%)</option>
+          </select>
+        </div>
+        <div>
+          <label>Fuel Adjustment</label>
+          <select id="fuel" onchange="calculate()">
+            <option value="0">None</option>
+            <option value="0.05">+5%</option>
+            <option value="0.10">+10%</option>
+          </select>
+        </div>
+        <div>
+          <label>Recurring Route Discount</label>
+          <select id="discount" onchange="calculate()">
+            <option value="0">None</option>
+            <option value="0.05">5%</option>
+            <option value="0.10" selected>10%</option>
+            <option value="0.15">15%</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Quote Summary</p>
+      <div class="grid">
+        <div class="stat">
+          <small>Base Per Run</small>
+          <strong id="baseRun">$0.00</strong>
+        </div>
+        <div class="stat">
+          <small>Suggested Per Run</small>
+          <strong id="perRun" class="green">$0.00</strong>
+        </div>
+        <div class="stat">
+          <small>Weekly Revenue</small>
+          <strong id="weekly" class="blue">$0.00</strong>
+        </div>
+        <div class="stat">
+          <small>Monthly Revenue</small>
+          <strong id="monthly" class="blue">$0.00</strong>
+        </div>
+        <div class="stat">
+          <small>Annual Value</small>
+          <strong id="annual">$0.00</strong>
+        </div>
+        <div class="stat">
+          <small>Runs Per Month</small>
+          <strong id="runsMonthly">0</strong>
+        </div>
+      </div>
+
+      <div class="note">
+        Solo operator focus: scheduled routes create predictable income, better route planning, and stronger customer relationships.
+      </div>
+
+      <button onclick="copyQuote()">Copy Professional Quote</button>
+      <button onclick="resetCalc()" class="secondary">Reset Calculator</button>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Customer-Facing Quote</p>
+      <div id="quoteText" class="quote-output"></div>
+    </div>
+
+    <div class="footer">KFG Services • Simple. Reliable. Local. • 513-807-2813</div>
+  </div>
+
+<script>
+function money(n) {
+  return "$" + Number(n || 0).toFixed(2);
+}
+
+function baseByMileage(miles) {
+  if (miles <= 10) return 20;
+  if (miles <= 20) return 30;
+  if (miles <= 30) return 40;
+  if (miles <= 50) return 60;
+  if (miles <= 100) return miles * 1.00;
+  if (miles <= 200) return miles * 0.95;
+  return miles * 0.90;
+}
+
+function calculate() {
+  const business = document.getElementById("business").value || "Customer";
+  const contact = document.getElementById("contact").value || "";
+  const email = document.getElementById("email").value || "";
+  const phone = document.getElementById("phone").value || "";
+  const serviceType = document.getElementById("serviceType").value;
+  const notes = document.getElementById("notes").value || "Scheduled pickup and delivery route.";
+  const miles = Number(document.getElementById("miles").value || 0);
+  const stops = Number(document.getElementById("stops").value || 1);
+  const weightFee = Number(document.getElementById("weight").value || 0);
+  const frequency = Number(document.getElementById("frequency").value || 1);
+  const rush = Number(document.getElementById("rush").value || 0);
+  const afterHours = Number(document.getElementById("afterHours").value || 0);
+  const fuel = Number(document.getElementById("fuel").value || 0);
+  const discount = Number(document.getElementById("discount").value || 0);
+
+  const base = baseByMileage(miles);
+  const stopFee = stops > 2 ? (stops - 2) * 5 : 0;
+  const baseRun = base + stopFee + weightFee;
+
+  const surcharges = baseRun * (rush + afterHours + fuel);
+  const discounted = (baseRun + surcharges) * (1 - discount);
+
+  const perRun = Math.max(discounted, 20);
+  const weekly = perRun * frequency;
+  const monthlyRuns = frequency * 4.33;
+  const monthly = weekly * 4.33;
+  const annual = monthly * 12;
+
+  document.getElementById("baseRun").innerText = money(baseRun);
+  document.getElementById("perRun").innerText = money(perRun);
+  document.getElementById("weekly").innerText = money(weekly);
+  document.getElementById("monthly").innerText = money(monthly);
+  document.getElementById("annual").innerText = money(annual);
+  document.getElementById("runsMonthly").innerText = monthlyRuns.toFixed(1);
+
+  const quote = `KFG SERVICES
+Scheduled Route Quote
+
+Business: ${business}
+${contact ? "Contact: " + contact + "\n" : ""}${email ? "Email: " + email + "\n" : ""}${phone ? "Phone: " + phone + "\n" : ""}
+Service Type: ${serviceType}
+Route Notes: ${notes}
+
+Estimated Round-Trip Miles: ${miles}
+Stops: ${stops}
+Runs Per Week: ${frequency}
+Estimated Runs Per Month: ${monthlyRuns.toFixed(1)}
+
+Suggested Price Per Run: ${money(perRun)}
+Estimated Weekly Total: ${money(weekly)}
+Estimated Monthly Total: ${money(monthly)}
+
+This quote is designed for recurring scheduled route service and may be adjusted based on route timing, package size, parking/loading needs, wait time, or special handling requirements.
+
+KFG Services focuses on reliable scheduled routes, direct communication, and consistent pickup times for Cincinnati-area businesses.
+
+Prepared by:
+Aaron Walters
+KFG Services
+513-807-2813`;
+
+  document.getElementById("quoteText").innerText = quote;
+}
+
+function copyQuote() {
+  const text = document.getElementById("quoteText").innerText;
+  navigator.clipboard.writeText(text).then(() => alert("Quote copied."));
+}
+
+function resetCalc() {
+  document.getElementById("business").value = "";
+  document.getElementById("contact").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("serviceType").value = "Scheduled Mail Run";
+  document.getElementById("notes").value = "";
+  document.getElementById("miles").value = 10;
+  document.getElementById("stops").value = 2;
+  document.getElementById("weight").value = 0;
+  document.getElementById("frequency").value = 5;
+  document.getElementById("rush").value = 0;
+  document.getElementById("afterHours").value = 0;
+  document.getElementById("fuel").value = 0;
+  document.getElementById("discount").value = 0.10;
+  calculate();
+}
+
+calculate();
+</script>
+</body>
+</html>

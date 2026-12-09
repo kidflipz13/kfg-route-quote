@@ -180,7 +180,7 @@
         </div>
         <div>
           <label>Stops</label>
-          <input id="stops" type="number" value="2" oninput="calculate()" />
+          <input id="stops" type="number" min="1" step="1" required value="2" oninput="calculate()" />
         </div>
         <div>
           <label>Weight</label>
@@ -296,7 +296,8 @@
 
 <script>
 function money(n) {
-  return "$" + Number(n || 0).toFixed(2);
+  const value = Number(n || 0).toFixed(2);
+  return "$" + (value === "-0.00" ? "0.00" : value);
 }
 
 function mileageCharge(miles) {
@@ -305,6 +306,10 @@ function mileageCharge(miles) {
   if (miles <= 50) return miles * 0.85;
   if (miles <= 100) return miles * 1.00;
   return 0;
+}
+
+function validStopCount(value) {
+  return value.trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 1;
 }
 
 function calculate() {
@@ -317,7 +322,9 @@ function calculate() {
   const milesInput = document.getElementById("miles").value;
   const miles = Number(milesInput);
   const validMileage = milesInput.trim() !== "" && Number.isFinite(miles) && miles >= 0;
-  const stops = Number(document.getElementById("stops").value || 1);
+  const stopsInput = document.getElementById("stops").value;
+  const validStops = validStopCount(stopsInput);
+  const stops = validStops ? Number(stopsInput) : 0;
   const weight = document.getElementById("weight").value;
   const custom = (validMileage && miles > 100) || weight === "custom";
   const weightFee = weight === "custom" ? 0 : Number(weight || 0);
@@ -336,7 +343,7 @@ function calculate() {
   const discountAmount = (preAdjustmentSubtotal + surchargeAmount) * discount;
   const perRun = Math.round((Math.max(preAdjustmentSubtotal + surchargeAmount - discountAmount, routeMinimum) + Number.EPSILON) * 100) / 100;
   const adjustments = perRun - routeMinimum - milesCharge;
-  const displayPrice = (amount) => !validMileage ? "Enter mileage" : custom ? "Custom Quote" : money(amount);
+  const displayPrice = (amount) => !validMileage ? "Enter mileage" : !validStops ? "Enter whole stops" : custom ? "Custom Quote" : money(amount);
 
   const weekly = perRun * frequency;
   const monthlyRuns = frequency * 4.33;
@@ -362,7 +369,7 @@ Route Notes: ${notes}
 
 Total Round-Trip Miles: ${validMileage ? miles : "Not entered"}
 ${weight === "custom" ? "Weight: Over 250 lbs\n" : ""}
-Stops: ${stops}
+Stops: ${validStops ? stops : "Enter a whole number of at least 1"}
 Runs Per Week: ${frequency}
 Estimated Runs Per Month: ${monthlyRuns.toFixed(1)}
 
@@ -390,6 +397,10 @@ function copyQuote() {
   const miles = document.getElementById("miles").value;
   if (miles.trim() === "" || !Number.isFinite(Number(miles)) || Number(miles) < 0) {
     alert("Enter valid round-trip mileage before copying a quote.");
+    return;
+  }
+  if (!validStopCount(document.getElementById("stops").value)) {
+    alert("Enter a whole number of stops (at least 1) before copying a quote.");
     return;
   }
   const text = document.getElementById("quoteText").innerText;
